@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+  <meta charset="UTF-8">
+  <meta content="IE=edge" http-equiv="X-UA-Compatible">
+  <meta content="width=device-width,initial-scale=1" name="viewport">
+  <meta content="Genera video AI con muapi" name="description">
+  <meta name="google" content="notranslate" />
+  <meta name="msapplication-tap-highlight" content="no">
+  <link href="./assets/favicon.png" rel="icon">
+  <title>Generazione Video AI – Lightblue</title>
+  <link href="./style.css" rel="stylesheet">
+  <style>
+    /* ── Video AI page styles ── */
+    .video-ai-section {
+      padding: 60px 0;
+    }
+    .video-ai-section h2 {
+      margin-bottom: 8px;
+    }
+    .video-ai-section .lead {
+      margin-bottom: 32px;
+      color: #666;
+    }
+    .video-form-card {
+      background: #fff;
+      border: 1px solid #dce3ec;
+      border-radius: 8px;
+      padding: 32px;
+      box-shadow: 0 2px 12px rgba(0,0,0,.07);
+    }
+    .form-group {
+      margin-bottom: 20px;
+    }
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #333;
+    }
+    .form-control {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid #cdd5df;
+      border-radius: 5px;
+      font-size: 14px;
+      box-sizing: border-box;
+      transition: border-color .2s;
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: #5bc0de;
+      box-shadow: 0 0 0 3px rgba(91,192,222,.2);
+    }
+    textarea.form-control {
+      resize: vertical;
+      min-height: 90px;
+    }
+    .form-row {
+      display: flex;
+      gap: 16px;
+    }
+    .form-row .form-group {
+      flex: 1;
+    }
+    select.form-control {
+      background: #fff;
+      cursor: pointer;
+    }
+    .btn-generate {
+      width: 100%;
+      padding: 13px;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: .5px;
+      margin-top: 8px;
+    }
+    .api-key-hint {
+      font-size: 12px;
+      color: #888;
+      margin-top: 4px;
+    }
+    .api-key-hint a {
+      color: #5bc0de;
+    }
+    /* ── Status & result ── */
+    #status-box {
+      display: none;
+      margin-top: 28px;
+      padding: 18px 22px;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    #status-box.info  { background:#e8f4fd; border-left:4px solid #5bc0de; color:#1a6a90; }
+    #status-box.ok    { background:#eafbea; border-left:4px solid #4caf50; color:#256329; }
+    #status-box.error { background:#fdf0ef; border-left:4px solid #e74c3c; color:#922b21; }
+    #status-box .spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid currentColor;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #video-result {
+      display: none;
+      margin-top: 28px;
+      text-align: center;
+    }
+    #video-result video {
+      max-width: 100%;
+      border-radius: 8px;
+      box-shadow: 0 4px 20px rgba(0,0,0,.15);
+    }
+    #video-result .download-link {
+      display: inline-block;
+      margin-top: 14px;
+      font-size: 14px;
+      color: #5bc0de;
+    }
+    /* ── Info sidebar ── */
+    .info-card {
+      background: #f4f8fb;
+      border-radius: 8px;
+      padding: 24px 28px;
+      margin-bottom: 20px;
+    }
+    .info-card h4 {
+      margin-top: 0;
+      color: #1a6a90;
+    }
+    .info-card ul {
+      padding-left: 18px;
+      margin: 0;
+      color: #444;
+      font-size: 14px;
+      line-height: 1.8;
+    }
+    .badge-free {
+      display: inline-block;
+      background: #4caf50;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 20px;
+      vertical-align: middle;
+      margin-left: 6px;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <nav class="navbar navbar-fixed-top navbar-default">
+    <div class="container">
+      <div class="navbar-header">
+        <button type="button" class="navbar-toggle uarr collapsed" data-toggle="collapse" data-target="#navbar-collapse-uarr">
+          <span class="sr-only">Menù primario</span>
+          <span class="icon-bar"></span>
+          <span class="icon-bar"></span>
+          <span class="icon-bar"></span>
+        </button>
+        <img src="./assets/images/black_logo.jpg" alt="">
+      </div>
+      <div class="collapse navbar-collapse" id="navbar-collapse-uarr">
+        <ul class="nav navbar-nav navbar-right">
+          <li><a href="./index.html" title="">Home</a></li>
+          <li><a href="./chi-siamo.html" title="">Chi siamo</a></li>
+          <li><a href="./blog.html" title="">Blog</a></li>
+          <li><a href="./video.html" title="" class="active">Video AI</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+</header>
+
+
+<div class="white-text-container background-image-container" style="background-image:url('./assets/images/img-home.jpg')">
+  <div class="opacity"></div>
+  <div class="container">
+    <div class="row">
+      <div class="col-md-7">
+        <h1>Generazione Video AI</h1>
+        <p>Trasforma un'idea in un video con l'intelligenza artificiale grazie a <strong>muapi</strong> — gratis per iniziare.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="section-container video-ai-section">
+  <div class="container">
+    <div class="row">
+
+      <!-- Form -->
+      <div class="col-md-8">
+        <div class="video-form-card">
+          <h2>Crea il tuo video <span class="badge-free">FREE</span></h2>
+          <p class="lead">Inserisci una descrizione e muapi genererà un video in pochi minuti.</p>
+
+          <div class="form-group">
+            <label for="api-key">API Key muapi</label>
+            <input type="password" id="api-key" class="form-control" placeholder="sk-muapi-xxxxxxxxxxxxxxxx">
+            <p class="api-key-hint">
+              Ottieni la tua chiave gratuita su
+              <a href="https://muapi.ai" target="_blank" rel="noopener">muapi.ai</a>
+              (piano Free include crediti di prova).
+            </p>
+          </div>
+
+          <div class="form-group">
+            <label for="prompt">Descrizione del video</label>
+            <textarea id="prompt" class="form-control" placeholder="Es. Un tramonto sul mare con onde lente, colori caldi, stile cinematografico..."></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="model">Modello</label>
+              <select id="model" class="form-control">
+                <option value="kling-video-v2-master-text-to-video">Kling v2 Master (bilanciato)</option>
+                <option value="kling-video-v2-standard-text-to-video">Kling v2 Standard (economico)</option>
+                <option value="minimax-video-01-text-to-video">MiniMax Video-01</option>
+                <option value="wan-2-1-t2v-480p">Wan 2.1 – 480p (veloce)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="aspect">Proporzioni</label>
+              <select id="aspect" class="form-control">
+                <option value="16:9">16:9 – Orizzontale</option>
+                <option value="9:16">9:16 – Verticale</option>
+                <option value="1:1">1:1 – Quadrato</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="duration">Durata (s)</label>
+              <select id="duration" class="form-control">
+                <option value="5">5 secondi</option>
+                <option value="10">10 secondi</option>
+              </select>
+            </div>
+          </div>
+
+          <button id="btn-generate" class="btn btn-primary btn-lg btn-generate" onclick="generateVideo()">
+            Genera Video
+          </button>
+
+          <div id="status-box"></div>
+          <div id="video-result">
+            <video id="video-player" controls playsinline></video>
+            <br>
+            <a id="download-link" class="download-link" download="video-ai.mp4">
+              Scarica il video
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <div class="col-md-4">
+        <div class="info-card">
+          <h4>Come funziona</h4>
+          <ul>
+            <li>Crea un account gratuito su <strong>muapi.ai</strong></li>
+            <li>Copia la tua API key dalla dashboard</li>
+            <li>Scrivi una descrizione dettagliata</li>
+            <li>Clicca <em>Genera Video</em> e attendi</li>
+            <li>Scarica o condividi il risultato</li>
+          </ul>
+        </div>
+
+        <div class="info-card">
+          <h4>Modelli disponibili</h4>
+          <ul>
+            <li><strong>Kling v2</strong> – alta qualità, stile cinematografico</li>
+            <li><strong>MiniMax Video-01</strong> – movimenti fluidi</li>
+            <li><strong>Wan 2.1</strong> – generazione rapida a basso costo</li>
+          </ul>
+        </div>
+
+        <div class="info-card">
+          <h4>Consigli per il prompt</h4>
+          <ul>
+            <li>Descrivi soggetto, ambiente e azione</li>
+            <li>Specifica lo stile visivo desiderato</li>
+            <li>Aggiungi dettagli su luce e colori</li>
+            <li>Usa termini come "slow motion", "timelapse" per effetti speciali</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<footer>
+  <div class="section-container footer-container">
+    <div class="container">
+      <div class="row">
+        <div class="col-md-4">
+          <img src="./assets/images/black_logo.jpg" alt="">
+          <p><small>© Lightblue | diritti riservati 2018</small></p>
+        </div>
+        <div class="col-md-4">
+          <h3>Informazioni</h3>
+          <a href="#" title="">Privacy Policy</a><br>
+          <a href="#" title="">Cookies</a>
+        </div>
+        <div class="col-md-4">
+          <h3>Seguici sui Social</h3>
+          <p>
+            <a href="https://facebook.com/" target="_blank" class="social-round-icon white-round-icon fa-icon" title=""><i class="fa fa-facebook" aria-hidden="true"></i></a>
+            <a href="https://twitter.com/" target="_blank" class="social-round-icon white-round-icon fa-icon" title=""><i class="fa fa-twitter" aria-hidden="true"></i></a>
+            <a href="https://www.linkedin.com/" target="_blank" class="social-round-icon white-round-icon fa-icon" title=""><i class="fa fa-linkedin" aria-hidden="true"></i></a>
+            <a href="https://www.instagram.com" target="_blank" class="social-round-icon white-round-icon fa-icon" title=""><i class="fa fa-instagram" aria-hidden="true"></i></a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="./js/main.script.js"></script>
+<script src="./js/muapi-video.js"></script>
+</body>
+</html>
